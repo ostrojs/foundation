@@ -1,6 +1,6 @@
 {
     "name": "@ostro/foundation",
-    "version": "2.0.0-alpha.8",
+    "version": "2.0.0-alpha.9",
     "description": "Foundation for OstroJS",
     "main": "application.js",
     "exports": {
@@ -29,7 +29,7 @@
         "@ostro/contracts": "^2.0.0-alpha.6",
         "@ostro/database": "^2.0.0-alpha.10",
         "@ostro/filesystem": "^2.0.0-alpha.5",
-        "@ostro/http": "^2.0.0-alpha.5",
+        "@ostro/http": "^2.0.0-alpha.6",
         "@ostro/logger": "^2.0.0-alpha.5",
         "@ostro/router": "^2.0.0-alpha.6",
         "@ostro/server": "^2.0.0-alpha.5",
