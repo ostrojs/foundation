@@ -18,8 +18,8 @@ class ExceptionHandler {
      * @param context - Request and response context
      * @param next - Next middleware callback
      */
-    public handle(error: any, { request, response }: Record<string, any>, next?: Function): void {
-        this.$exceptionHandler.handler(((request.ajax() || request.wantJson()) ? 'json' : 'whoops')).handle(
+    public handle(error: any, { request, response }: Record<string, any>, next?: Function): any {
+        return this.$exceptionHandler.handler(((request.ajax() || request.wantJson()) ? 'json' : 'whoops')).handle(
             request,
             response,
             error

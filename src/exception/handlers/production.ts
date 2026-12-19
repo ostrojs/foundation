@@ -20,6 +20,9 @@ class Production {
      * @param $exception - Exception object
      */
     public render(request: any, response: any, $exception: Record<string, any> = {}): void {
+        if (response?.headersSent || response?.writableEnded) {
+            return;
+        }
         if (request.wantJson() || request.ajax()) {
             response.send({
                 name: $exception.name || 'HttpException',
@@ -27,9 +30,13 @@ class Production {
                 message: $exception.message || 'Whoops look like somthing wrong'
             }, ($exception.statusCode || 500));
         } else {
-            fs.readFile(path.join(__dirname, '../template/errors/500'), { encoding: 'utf8' }, function (error: any, data: any) {
-                response.send(data, 500);
-            });
+            let data: string;
+            try {
+                data = fs.readFileSync(path.join(__dirname, '../template/errors/500'), { encoding: 'utf8' });
+            } catch {
+                data = 'Internal Server Error';
+            }
+            response.send(data, 500);
         }
     }
 }

@@ -482,4 +482,56 @@ describe("Handlers 100% branch coverage", () => {
         whoopsHandler.render({}, resMock);
         expect(writeHead).toHaveBeenCalledWith(500, { "Content-Type": "text/html" });
     });
+
+    test('ProductionHandler, tokenMismatchException, and pageNotFoundException send HTML synchronously and guard headersSent', () => {
+        const prodHandler = new ProductionHandler();
+        const resSync = { headersSent: false, writableEnded: false, send: jest.fn() };
+        prodHandler.render({ wantJson: () => false, ajax: () => false }, resSync, new Error('boom'));
+        expect(resSync.send).toHaveBeenCalledTimes(1);
+        expect(resSync.send.mock.calls[0][1]).toBe(500);
+
+        const resAlreadySent = { headersSent: true, writableEnded: false, send: jest.fn() };
+        prodHandler.render({ wantJson: () => false, ajax: () => false }, resAlreadySent, new Error('boom'));
+        expect(resAlreadySent.send).not.toHaveBeenCalled();
+
+        const handler = new Handler({ render: jest.fn() });
+        const res403 = { headersSent: false, writableEnded: false, send: jest.fn() };
+        handler.tokenMismatchException({ wantJson: () => false, ajax: () => false }, res403, { statusCode: 403 });
+        expect(res403.send).toHaveBeenCalledTimes(1);
+        expect(res403.send.mock.calls[0][1]).toBe(403);
+
+        const res403Ended = { headersSent: false, writableEnded: true, send: jest.fn() };
+        handler.tokenMismatchException({ wantJson: () => false, ajax: () => false }, res403Ended, { statusCode: 403 });
+        expect(res403Ended.send).not.toHaveBeenCalled();
+
+        const res404 = { headersSent: false, writableEnded: false, send: jest.fn() };
+        handler.pageNotFoundException({}, res404, { statusCode: 404 });
+        expect(res404.send).toHaveBeenCalledTimes(1);
+        expect(res404.send.mock.calls[0][1]).toBe(404);
+
+        const res404Sent = { headersSent: true, writableEnded: false, send: jest.fn() };
+        handler.pageNotFoundException({}, res404Sent, { statusCode: 404 });
+        expect(res404Sent.send).not.toHaveBeenCalled();
+    });
+
+    test('ExceptionMiddleware and Handler propagate async render Promises', async () => {
+        const asyncResult = Promise.resolve('rendered-async');
+        const innerHandler = { render: jest.fn(() => asyncResult) };
+        const handler = new Handler(innerHandler);
+        const res = { headersSent: false, writableEnded: false, send: jest.fn() };
+
+        const returned = handler.handle({}, res, new Error('async-err'));
+        await expect(returned).resolves.toBe('rendered-async');
+
+        const localAppMock = {
+            make: jest.fn(() => ({ handler: jest.fn(() => handler) }))
+        };
+        (ExceptionMiddleware.prototype as any).$app = localAppMock;
+        const mw = new ExceptionMiddleware();
+        const mwReturned = mw.handle(new Error('async-mw'), {
+            request: { ajax: () => false, wantJson: () => false },
+            response: res
+        });
+        await expect(mwReturned).resolves.toBe('rendered-async');
+    });
 });

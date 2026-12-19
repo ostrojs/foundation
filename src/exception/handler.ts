@@ -63,8 +63,8 @@ class Handler {
      * @param response - Response instance
      * @param $e - Error object
      */
-    public handle(request: any, response: any, $e: Record<string, any> = {}): void {
-        this.render(request, response, $e);
+    public handle(request: any, response: any, $e: Record<string, any> = {}): any {
+        return this.render(request, response, $e);
     }
 
     /**
@@ -83,47 +83,49 @@ class Handler {
      * @param response - Response instance
      * @param $e - Error object
      */
-    public render(request: any, response: any, $e: Record<string, any> = {}): void {
+    public render(request: any, response: any, $e: Record<string, any> = {}): any {
+        let result: any;
         if ($e instanceof PageNotFoundException) {
-            this.pageNotFoundException(request, response, $e);
+            result = this.pageNotFoundException(request, response, $e);
         } else if ($e instanceof validationException) {
-            this.convertValidationExceptionToResponse(request, response, $e);
+            result = this.convertValidationExceptionToResponse(request, response, $e);
         } else if ($e instanceof TokenMismatchException) {
-            this.tokenMismatchException(request, response, $e);
+            result = this.tokenMismatchException(request, response, $e);
         } else if ($e instanceof AuthenticationException) {
-            this.unauthenticated(request, response, $e);
+            result = this.unauthenticated(request, response, $e);
         } else if ($e instanceof Redirect) {
-            this.redirect(response, $e);
+            result = this.redirect(response, $e);
         } else if ($e instanceof FileNotFoundException) {
-            response.send({
+            result = response.send({
                 name: ($e as Error).name,
                 message: ($e as Error).message
             }, ($e as { statusCode?: number }).statusCode);
         } else if ($e instanceof FileUploadException) {
-            response.send({
+            result = response.send({
                 name: ($e as Error).name,
                 message: ($e as Error).message
             }, ($e as { statusCode?: number }).statusCode);
         } else if ($e instanceof JsonException) {
-            response.send({
+            result = response.send({
                 name: ($e as Error).name,
                 message: ($e as Error).message,
                 errors: ($e as { errors?: unknown }).errors
             }, ($e as { statusCode?: number }).statusCode);
         } else if (typeof ($e as Error).message === 'object') {
-            this.#handle.render(
+            result = this.#handle.render(
                 request,
                 response,
                 $e
             );
         } else {
-            this.#handle.render(
+            result = this.#handle.render(
                 request,
                 response,
                 $e
             );
         }
         this.report($e);
+        return result;
     }
 
     /**
@@ -217,18 +219,25 @@ class Handler {
      * @param $e - Token mismatch exception
      */
     public tokenMismatchException(request: any, response: any, $e: any): any {
+        if (response?.headersSent || response?.writableEnded) {
+            return;
+        }
         if (request.wantJson() || request.ajax()) {
-            response.send({
+            return response.send({
                 name: ($e as Error).name || 'Token mismatch exception',
                 errors: ($e as { errors?: unknown }).errors || {},
                 message: ($e as Error).message || 'Page Expired'
             }, (($e as { statusCode?: number }).statusCode || 403));
         } else {
-            return fs.readFile(path.join(__dirname, 'template/errors/403'), {
-                encoding: 'utf8'
-            }, function (error: any, data: any) {
-                response.send(data, ($e as { statusCode?: number }).statusCode);
-            });
+            let data: string;
+            try {
+                data = fs.readFileSync(path.join(__dirname, 'template/errors/403'), {
+                    encoding: 'utf8'
+                });
+            } catch {
+                data = 'Page Expired';
+            }
+            return response.send(data, ($e as { statusCode?: number }).statusCode || 403);
         }
     }
 
@@ -239,11 +248,18 @@ class Handler {
      * @param $e - Page not found exception
      */
     public pageNotFoundException(request: any, response: any, $e: any): any {
-        return fs.readFile(path.join(__dirname, 'template/errors/404'), {
-            encoding: 'utf8'
-        }, function (error: any, data: any) {
-            response.send(data, ($e as { statusCode?: number }).statusCode);
-        });
+        if (response?.headersSent || response?.writableEnded) {
+            return;
+        }
+        let data: string;
+        try {
+            data = fs.readFileSync(path.join(__dirname, 'template/errors/404'), {
+                encoding: 'utf8'
+            });
+        } catch {
+            data = 'Not Found';
+        }
+        return response.send(data, ($e as { statusCode?: number }).statusCode || 404);
     }
 
     /**
