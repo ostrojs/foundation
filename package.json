@@ -1,6 +1,6 @@
 {
   "name": "@ostro/foundation",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Foundation for OstroJS",
   "main": "application.js",
   "exports": {

@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.1] - 2026-12-19
+
+### Fixed
+- Guarded exception response rendering against already-sent or ended responses (`headersSent` / `writableEnded`) in `Handler` and `Production` handlers.
+- Replaced asynchronous `fs.readFile` callbacks with synchronous `fs.readFileSync` (with fallback text) when rendering 403, 404, and 500 error templates.
+- Propagated return values from `ExceptionHandler.handle`, `Handler.handle`, and `Handler.render`.
+
+### Changed
+- Standardized repository community files (`LICENSE.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `CHANGELOG.md`) and package metadata.
+
 ## [2.0.0] - 2026-12-17
 
 ### Added
