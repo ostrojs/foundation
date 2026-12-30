@@ -8,6 +8,9 @@ import JsonException from '@ostro/contracts/http/jsonException';
 import Redirect from '@ostro/contracts/http/redirectResponse';
 import Session from '@ostro/contracts/session/session';
 import AuthenticationException from '@ostro/auth/authenticationException';
+import AuthorizationException from '@ostro/contracts/auth/access/authorizationException';
+import UnauthorizedException from '@ostro/contracts/permission/unauthorizedException';
+import PermissionConfigNotFound from '@ostro/contracts/permission/permissionConfigNotFound';
 import path from 'node:path';
 import fs from 'node:fs';
 
@@ -93,6 +96,13 @@ class Handler {
             result = this.tokenMismatchException(request, response, $e);
         } else if ($e instanceof AuthenticationException) {
             result = this.unauthenticated(request, response, $e);
+        } else if ($e instanceof AuthorizationException || $e instanceof UnauthorizedException) {
+            result = this.unauthorized(request, response, $e);
+        } else if ($e instanceof PermissionConfigNotFound) {
+            result = response.send({
+                name: ($e as Error).name,
+                message: ($e as Error).message
+            }, ($e as { statusCode?: number }).statusCode || 500);
         } else if ($e instanceof Redirect) {
             result = this.redirect(response, $e);
         } else if ($e instanceof FileNotFoundException) {
@@ -138,6 +148,21 @@ class Handler {
         return $request.expectsJson() ?
             $response.json({ 'message': $exception.message }, 401) :
             $response.redirect().to($exception.redirectTo() || route('login'));
+    }
+
+    /**
+     * unauthorized method.
+     * Override in app/exceptions/handler.ts to customize 403 / RBAC responses.
+     * @param $request - Request instance
+     * @param $response - Response instance
+     * @param $exception - Authorization or Unauthorized exception
+     */
+    public unauthorized($request: any, $response: any, $exception: any): any {
+        const status = $exception.statusCode || 403;
+        const message = $exception.message || 'This action is unauthorized.';
+        return $request.expectsJson?.() || $request.wantJson?.() || $request.ajax?.()
+            ? $response.json({ message }, status)
+            : this.#handle.render($request, $response, $exception);
     }
 
     /**
