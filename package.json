@@ -1,6 +1,6 @@
 {
   "name": "@ostro/foundation",
-  "version": "2.0.1",
+  "version": "2.1.0",
   "description": "Foundation for OstroJS",
   "main": "application.js",
   "exports": {
@@ -21,12 +21,12 @@
     "lint:check": "tsc --noEmit"
   },
   "dependencies": {
-    "@ostro/auth": "^2.0.0",
+    "@ostro/auth": "^2.1.0",
     "@ostro/cache": "^2.0.0",
     "@ostro/config": "^2.0.0",
     "@ostro/console": "^2.0.0",
     "@ostro/container": "^2.0.0",
-    "@ostro/contracts": "^2.0.0",
+    "@ostro/contracts": "^2.1.0",
     "@ostro/database": "^2.0.0",
     "@ostro/filesystem": "^2.0.0",
     "@ostro/http": "^2.0.0",
@@ -34,7 +34,7 @@
     "@ostro/router": "^2.0.0",
     "@ostro/server": "^2.0.0",
     "@ostro/session": "^2.0.0",
-    "@ostro/support": "^2.0.0",
+    "@ostro/support": "^2.1.0",
     "@ostro/validation": "^2.0.0",
     "csrf": "^3.1.0",
     "dotenv": "^16.4.7",
