@@ -14,6 +14,7 @@ import ModelMakeCommand from '../console/modelMakeCommand';
 import ResourceMakeCommand from '../console/resourceMakeCommand';
 import SessionTableCommand from '@ostro/session/console/sessionTableCommand';
 import StorageLinkCommand from '../console/storageLinkCommand';
+import PackagePublishCommand from '../console/packagePublishCommand';
 import ServerlessBootstrapCommand from '../console/serverlessBootstrapCommand';
 import ServerBootstrapCommand from '../console/serverBootstrapCommand';
 import WipeCommand from '@ostro/database/console/wipeCommand';
@@ -28,6 +29,7 @@ class AssistantServiceProvider extends ServiceProvider {
         'KeyGenerate': 'command.key.generate',
         'Seed': 'command.seed',
         'StorageLink': 'command.storage.link',
+        'PackagePublish': 'command.package.publish',
         'CacheClear': 'command.cache.clear',
         'CacheForget': 'command.cache.forget',
         'DbWipe': 'command.db.wipe',
@@ -204,6 +206,15 @@ class AssistantServiceProvider extends ServiceProvider {
     public registerStorageLinkCommand(): void {
         this.$app.singleton('command.storage.link', function ($app: any) {
             return new StorageLinkCommand($app['files']);
+        });
+    }
+
+    /**
+     * registerPackagePublishCommand method.
+     */
+    public registerPackagePublishCommand(): void {
+        this.$app.singleton('command.package.publish', function ($app: any) {
+            return new PackagePublishCommand($app['files']);
         });
     }
 
